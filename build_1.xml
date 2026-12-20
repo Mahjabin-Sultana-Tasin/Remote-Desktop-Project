@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- You may freely edit this file. See commented blocks below for -->
+<!-- some examples of how to customize the build. -->
+<!-- (If you delete it and reopen the project it will be recreated.) -->
+<project name="RemoteDesktopControl" default="default" basedir=".">
+    <description>Builds, tests, and runs the project RemoteDesktopControl.</description>
+    <import file="nbproject/build-impl.xml"/>
+    
+    <!-- ============== CUSTOM TARGETS FOR YOUR PROJECT ============== -->
+    
+    <!-- Run Server Application -->
+    <target name="run-server" depends="compile" 
+            description="Run the Server application">
+        <java classname="remotedesktop.server.ServerMain" 
+              classpath="${build.classes.dir}" fork="true"/>
+    </target>
+    
+    <!-- Run Client Application -->
+    <target name="run-client" depends="compile" 
+            description="Run the Client application">
+        <java classname="remotedesktop.client.ClientMain" 
+              classpath="${build.classes.dir}" fork="true"/>
+    </target>
+    
+    <!-- Run Both Server and Client (for testing) -->
+    <target name="run-both" depends="compile" 
+            description="Run both Server and Client for testing">
+        <echo message="Starting Server and Client applications..."/>
+        <parallel>
+            <java classname="remotedesktop.server.ServerMain" 
+                  classpath="${build.classes.dir}" fork="true"/>
+            <java classname="remotedesktop.client.ClientMain" 
+                  classpath="${build.classes.dir}" fork="true"/>
+        </parallel>
+    </target>
+    
+    <!-- Create SERVER JAR file -->
+    <target name="jar-server" depends="compile" 
+            description="Create standalone Server JAR">
+        <mkdir dir="dist"/>
+        <jar destfile="dist/RemoteDesktopServer.jar" 
+             basedir="${build.classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" 
+                          value="remotedesktop.server.ServerMain"/>
+                <attribute name="Built-By" value="${user.name}"/>
+                <attribute name="Created-By" value="Remote Desktop Project"/>
+            </manifest>
+        </jar>
+        <echo message="✓ Server JAR created: dist/RemoteDesktopServer.jar"/>
+        <echo message="To run: java -jar dist/RemoteDesktopServer.jar"/>
+    </target>
+    
+    <!-- Create CLIENT JAR file -->
+    <target name="jar-client" depends="compile" 
+            description="Create standalone Client JAR">
+        <mkdir dir="dist"/>
+        <jar destfile="dist/RemoteDesktopClient.jar" 
+             basedir="${build.classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" 
+                          value="remotedesktop.client.ClientMain"/>
+                <attribute name="Built-By" value="${user.name}"/>
+                <attribute name="Created-By" value="Remote Desktop Project"/>
+            </manifest>
+        </jar>
+        <echo message="✓ Client JAR created: dist/RemoteDesktopClient.jar"/>
+        <echo message="To run: java -jar dist/RemoteDesktopClient.jar"/>
+    </target>
+    
+    <!-- Create BOTH JAR files -->
+    <target name="jar-all" depends="jar-server,jar-client" 
+            description="Create both Server and Client JARs">
+        <echo message="✓ Both JAR files created successfully!"/>
+        <echo message="Server JAR: dist/RemoteDesktopServer.jar"/>
+        <echo message="Client JAR: dist/RemoteDesktopClient.jar"/>
+    </target>
+    
+    <!-- Create portable packages for distribution -->
+    <target name="package-dist" depends="jar-all" 
+            description="Create portable distribution packages">
+        <echo message="Creating distribution packages..."/>
+        
+        <!-- Create Server Package -->
+        <mkdir dir="dist/Server_Package"/>
+        <copy file="dist/RemoteDesktopServer.jar" 
+              tofile="dist/Server_Package/RemoteDesktopServer.jar"/>
+        
+        <!-- Create Server batch file -->
+        <echo file="dist/Server_Package/run_server.bat">
+@echo off
+echo ====================================
+echo REMOTE DESKTOP SERVER
+echo ====================================
+echo.
+echo Starting Remote Desktop Server...
+echo Default Port: 12345
+echo.
+echo To find your IP address (for clients to connect):
+echo   1. Open Command Prompt
+echo   2. Type: ipconfig
+echo   3. Look for IPv4 Address
+echo.
+echo Press Ctrl+C to stop the server
+echo.
+java -jar RemoteDesktopServer.jar
+pause</echo>
+        
+        <!-- Create Server README -->
+        <echo file="dist/Server_Package/README.txt">
+REMOTE DESKTOP SERVER
+=====================
+
+QUICK START:
+1. Double-click 'run_server.bat'
+2. Click 'Start Server' in the GUI
+3. Note your IP address (run 'ipconfig' in cmd)
+4. Share IP address with clients
+5. Default port: 12345
+
+COMMON PORTS:
+- 12345 (Default)
+- 12346 (Alternative)
+- 12347 (Alternative)
+
+TROUBLESHOOTING:
+- If port is busy, change to another port
+- Disable firewall if connection issues
+- Ensure Java 8+ is installed
+
+CREATED BY: Your Name
+PROJECT: Java Remote Desktop Control System</echo>
+        
+        <!-- Create Client Package -->
+        <mkdir dir="dist/Client_Package"/>
+        <copy file="dist/RemoteDesktopClient.jar" 
+              tofile="dist/Client_Package/RemoteDesktopClient.jar"/>
+        
+        <!-- Create Client batch file -->
+        <echo file="dist/Client_Package/run_client.bat">
+@echo off
+echo ====================================
+echo REMOTE DESKTOP CLIENT
+echo ====================================
+echo.
+echo 1. Make sure SERVER is running first!
+echo 2. Get SERVER IP address from the presenter
+echo 3. Default port: 12345
+echo.
+echo Example Connection:
+echo Server IP: 192.168.1.105
+echo Port: 12345
+echo.
+echo Need help? Read README.txt
+echo.
+java -jar RemoteDesktopClient.jar
+pause</echo>
+        
+        <!-- Create Client README -->
+        <echo file="dist/Client_Package/README.txt">
+REMOTE DESKTOP CLIENT
+=====================
+
+QUICK START:
+1. Double-click 'run_client.bat'
+2. Enter Server IP address provided by presenter
+3. Enter Port (default: 12345)
+4. Click 'Connect'
+
+SAMPLE COMMANDS TO TRY:
+- help (Show available commands)
+- dir (List files - Windows)
+- ls (List files - Linux/Mac)
+- systeminfo (System information)
+- echo Hello World
+
+FILE TRANSFER:
+1. Click 'Browse...' to select a file
+2. Click 'Send File' to transfer
+3. For images, click 'View Image' to display
+
+REQUIREMENTS:
+- Java 8 or higher
+- Network connection to server
+
+CREATED BY: Your Name
+PROJECT: Java Remote Desktop Control System</echo>
+        
+        <!-- Create Test Files -->
+        <mkdir dir="dist/Client_Package/TestFiles"/>
+        <echo file="dist/Client_Package/TestFiles/test_commands.txt">
+SAMPLE COMMANDS FOR TESTING:
+============================
+
+Basic Commands:
+echo Hello World
+whoami
+date
+time
+
+File System:
+dir
+dir C:\
+tree C:\ /F | more
+
+Network:
+ipconfig
+ping 8.8.8.8 -n 2
+
+System Info:
+systeminfo
+tasklist
+wmic os get caption
+
+File Transfer:
+1. Browse to this file
+2. Click "Send File"
+3. It will save as "received_test_commands.txt"</echo>
+        
+        <echo message="✓ Distribution packages created in dist/ folder"/>
+        <echo message="Server Package: dist/Server_Package/"/>
+        <echo message="Client Package: dist/Client_Package/"/>
+    </target>
+    
+    <!-- Clean distribution files -->
+    <target name="clean-dist" description="Clean distribution files">
+        <delete dir="dist"/>
+        <echo message="✓ Distribution files cleaned"/>
+    </target>
+    
+    <!-- Enhanced clean target (cleans everything) -->
+    <target name="clean-all" depends="clean,clean-dist" 
+            description="Clean everything including distribution">
+        <echo message="✓ All cleaned (build + distribution)"/>
+    </target>
+    
+    <!-- Test network connection -->
+    <target name="test-connection" 
+            description="Test if server port is available">
+        <echo message="Testing if port 12345 is available..."/>
+        <condition property="port.available">
+            <socket server="localhost" port="12345"/>
+        </condition>
+        <fail if="port.available" 
+              message="Port 12345 is in use! Try another port."/>
+        <echo message="✓ Port 12345 is available"/>
+    </target>
+    
+    <!-- Check Java version -->
+    <target name="check-java" description="Check Java version">
+        <echo message="Checking Java version..."/>
+        <exec executable="java" outputproperty="java.version">
+            <arg value="-version"/>
+        </exec>
+        <echo message="Java version: ${java.version}"/>
+        <condition property="java.ok">
+            <contains string="${java.version}" substring="version &quot;1.8"/>
+        </condition>
+        <fail unless="java.ok" 
+              message="Java 8 or higher is required!"/>
+        <echo message="✓ Java version is compatible"/>
+    </target>
+    
+    <!-- Project information -->
+    <target name="project-info" description="Show project information">
+        <echo message="=========================================="/>
+        <echo message="REMOTE DESKTOP CONTROL SYSTEM"/>
+        <echo message="=========================================="/>
+        <echo message="Project: ${ant.project.name}"/>
+        <echo message="Main Classes:"/>
+        <echo message="  - Server: remotedesktop.server.ServerMain"/>
+        <echo message="  - Client: remotedesktop.client.ClientMain"/>
+        <echo message="Packages:"/>
+        <echo message="  - remotedesktop.server"/>
+        <echo message="  - remotedesktop.client"/>
+        <echo message="  - remotedesktop.common"/>
+        <echo message="Default Port: 12345"/>
+        <echo message="=========================================="/>
+    </target>
+    
+</project>

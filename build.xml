@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="RemoteDesktopControl" default="default" basedir=".">
+    <description>Builds, tests, and runs the project RemoteDesktopControl.</description>
+    <import file="nbproject/build-impl.xml"/>
+    
+    <!-- ============== CUSTOM TARGETS ============== -->
+    
+    <!-- Run Server Application -->
+    <target name="run-server" depends="compile" 
+            description="Run the Server application">
+        <java classname="remotedesktop.server.ServerMain" 
+              classpath="${build.classes.dir}" fork="true"/>
+    </target>
+    
+    <!-- Run Client Application -->
+    <target name="run-client" depends="compile" 
+            description="Run the Client application">
+        <java classname="remotedesktop.client.ClientMain" 
+              classpath="${build.classes.dir}" fork="true"/>
+    </target>
+    
+    <!-- Create SERVER JAR -->
+    <target name="jar-server" depends="compile" 
+            description="Create Server JAR">
+        <mkdir dir="dist"/>
+        <jar destfile="dist/RemoteDesktopServer.jar" 
+             basedir="${build.classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" 
+                          value="remotedesktop.server.ServerMain"/>
+            </manifest>
+        </jar>
+        <echo message="✓ Server JAR created: dist/RemoteDesktopServer.jar"/>
+    </target>
+    
+    <!-- Create CLIENT JAR -->
+    <target name="jar-client" depends="compile" 
+            description="Create Client JAR">
+        <mkdir dir="dist"/>
+        <jar destfile="dist/RemoteDesktopClient.jar" 
+             basedir="${build.classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" 
+                          value="remotedesktop.client.ClientMain"/>
+            </manifest>
+        </jar>
+        <echo message="✓ Client JAR created: dist/RemoteDesktopClient.jar"/>
+    </target>
+    
+    <!-- Create BOTH JARs -->
+    <target name="jar-all" depends="jar-server,jar-client" 
+            description="Create both JAR files">
+        <echo message="✓ Both JAR files created successfully!"/>
+    </target>
+    
+    <!-- Quick package for presentation -->
+    <target name="quick-package" depends="jar-all" 
+            description="Create quick package for presentation">
+        <echo message="Creating presentation package..."/>
+        
+        <!-- Create simple run files -->
+        <echo file="run_server.bat">
+@echo off
+echo Starting Remote Desktop Server...
+java -jar dist/RemoteDesktopServer.jar
+pause</echo>
+        
+        <echo file="run_client.bat">
+@echo off
+echo Starting Remote Desktop Client...
+echo.
+echo Connect to Server IP shown by presenter
+echo Default port: 12345
+echo.
+java -jar dist/RemoteDesktopClient.jar
+pause</echo>
+        
+        <echo message="✓ Ready for presentation!"/>
+        <echo message="1. Run: run_server.bat (on your laptop)"/>
+        <echo message="2. Run: run_client.bat (on professor's laptop)"/>
+    </target>
+    
+    <!-- Project info -->
+    <target name="project-info" description="Show project info">
+        <echo message="=========================================="/>
+        <echo message="REMOTE DESKTOP CONTROL SYSTEM"/>
+        <echo message="=========================================="/>
+        <echo message="Project: ${ant.project.name}"/>
+        <echo message="Main Classes:"/>
+        <echo message="  Server: remotedesktop.server.ServerMain"/>
+        <echo message="  Client: remotedesktop.client.ClientMain"/>
+        <echo message="Packages: remotedesktop.server, .client, .common"/>
+        <echo message="Default Port: 12345"/>
+        <echo message="=========================================="/>
+    </target>
+</project>
